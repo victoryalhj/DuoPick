@@ -14,6 +14,8 @@ function App() {
 
   const [plans, setPlans] = useState([]);
   const [archivePlans, setArchivePlans] = useState([]);
+  
+  const unVotedPlans = plans.filter((plan) => groupMembers.some((member) => !(plan.votes?.[member])));
 
   function handleGroupReady(groupData) {
     if (!groupData) return;
@@ -23,6 +25,11 @@ function App() {
     const rawMember = groupData.groupMembers ?? groupData.members ?? [];
 
     setGroupCode(code);
+    setGroupName(name);
+    setPlans(groupData.plans || []);
+    setArchivePlans(groupData.archivePlans || []);
+    setActiveTab('Plan')
+
     if (name) {
       setGroupName(name);
     }
@@ -70,7 +77,15 @@ function App() {
 
         <div className='group-area'>
           <h3>{groupName}</h3>
-          <button type='button' onClick={() => setGroupCode('')}>⇄ Switch group</button>
+          <button 
+            type='button'
+            onClick={() =>  {
+              setGroupCode('');
+              setPlans([]);
+              setArchivePlans([])
+            }}
+
+          >⇄ Switch group</button>
         </div>
 
         <div className='profile-area'>
@@ -132,15 +147,24 @@ function App() {
           <p>3 . Go</p>
           <p>then archive it</p>
         </div>
-<<<<<<< HEAD
       </div> */}
 
-      {/* <div className='vote-notice-area'>
-        <h3>1 idea need your vote</h3>
-        <button>Vote now</button>
-      </div>
+      
+      {unVotedPlans.length > 0 && (
+      <div className='vote-notice-area'>
+        <h3>
+          {unVotedPlans.length} {unVotedPlans.length === 1 ? 'idea' : 'ideas'} need your vote!
+        </h3>
+        <button 
+          type='button' 
+          onClick={() => {
+            setActiveTab('Plan')
+            document.getElementById('vote-card-section')?.scrollIntoView({behavior:'smooth', block:'start'})
+          }}
+        >Vote now</button>
+      </div>)}
 
-      <div className='decide-for-us-area'>
+      {/* <div className='decide-for-us-area'>
         <button>Decide for us</button>
       </div> */}
 
@@ -150,7 +174,7 @@ function App() {
     currentUser={currentUser} 
     plans={plans} 
     setPlans={setPlans} 
-    handleArchivePlan={handleArchivePlan}/> }
+    handleArchivePlan={handleArchivePlan}/>}
 
   { activeTab === 'Wallet' && <WalletTab code={groupCode} /> }
 

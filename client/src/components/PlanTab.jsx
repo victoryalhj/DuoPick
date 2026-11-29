@@ -69,6 +69,7 @@ export default function PlanTab({
         memo: newMemo,
         budget: newBudget,
         date: newDate,
+        votes: {},
       });
       console.log('savedPlan',savedPlan)
 
@@ -84,6 +85,13 @@ export default function PlanTab({
     catch (error) {
       console.log({message: 'Failed to add idea'}, error);
     }
+  }
+  //votes: {Jack: 'like', Peter: 'like'} 
+  //oldPlans with map, checking planId is same with plan.id for change plan's idea
+  //Copy of the old plan.votes and add new vote[currentUser: voteType]
+  //voteType은 어디서 나온거죠? 이게 'like'이거인가요?
+  function handleVote (planId, voteType) {
+    setPlans((oldPlans) => oldPlans.map((plan) => plan.id === planId ? { ...plan, votes: {...(plan.votes || {}),[currentUser]: voteType,},} : plan))
   }
   
   //{id: 101, title:'Oxford', budget:100} plan.id(101)
@@ -109,6 +117,7 @@ export default function PlanTab({
         memo: '',
         budget: 0,
         date: '',
+        votes: {}
       });
       setPlans(oldPlans => [...oldPlans, suggestedPlan])
     }
@@ -262,11 +271,21 @@ export default function PlanTab({
         </div>
         
         {plans?.length > 0 && (
-          <div className='add-idea-input-result'>
-            {plans.map((plan) => (
+          <div id='vote-card-section' className='add-idea-input-result'>
+            {plans.map((plan) => {
+              console.log('plan.votes', plan.id, plan.votes)
+              //plan.votes?.[member] ='like'
+              const isMatched = groupMembers.length > 0 && groupMembers.every((member) => plan.votes?.[member] === 'like')
+              // const isAllPassed = groupMembers.length > 0 && groupMembers.every((member) => plan.votes?.[member] === 'pass')
+              const myVote = plan.votes?.[currentUser]
+
+              return (
+         
               <div key={plan.id} className='each-idea-card'>
-                  
-                  <div className='vote-check-area'>Your vote needed</div>
+                
+                  <div className='vote-check-area'>
+                    {isMatched ? 'It is a match!' :'Your Vote needed'}
+                  </div>
                   <h3>{plan.title}</h3>
 
                   <div className='category-details'>
@@ -344,9 +363,12 @@ export default function PlanTab({
                   <div className='member-details'>
                     {groupMembers.map((member) => {
                       const isSelected = member === currentUser;
+                      const hasVoted = Boolean(plan.votes?.[member]);
+
                       return (
                         <button type='button' key={member} className={isSelected? 'active' : ''}>
                           {isSelected ? `${member} (you)` : member}
+                          {hasVoted ? 'voted✅' : '⏳'}
                         </button>
                       )
                     })}
@@ -355,15 +377,23 @@ export default function PlanTab({
 
                   <div className='vote-details'>
                     <p>Your vote</p>
-                    <button>👍 Like</button>
-                    <button>👎 Pass</button>
+                    <button
+                      type='button'
+                      className={myVote === 'like' ? 'active-like' : ''}
+                      onClick={() => handleVote(plan.id, 'like')}    
+                        >👍 Like</button>
+                    <button
+                      type='button'
+                      className={myVote === 'pass' ? 'active-pass' : ''}
+                      onClick={() => handleVote(plan.id, 'pass')}  
+                    >👎 Pass</button>
                   </div>
 
 
                   <div className='unlock-details'>
                     <button 
                       type='button'
-                      disabled={archivingPlanId === plan.id}
+                      disabled={!isMatched || archivingPlanId === plan.id}
                       onClick={() => handleOpenArchivingForm(plan)}  
                     >We went → Archive</button>
                     <button 
@@ -422,11 +452,10 @@ export default function PlanTab({
                     </div>
                   )}
                 </div>  
-
-
-          ))}
+              )
+            })}
           </div>
-        ) }
+        )}
 
     </section>
   )

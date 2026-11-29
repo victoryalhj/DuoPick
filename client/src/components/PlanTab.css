@@ -146,9 +146,10 @@ body {
 }
 .each-idea-card .vote-check-area {
   display: inline-flex;
-  border: 1px solid #334155;
+  border: 2px solid #334155;
   border-radius: 8px;
   padding: 0 10px;
+  background-color: #101827;
 }
 .add-idea-input-result .category-details {
   display: flex;
@@ -211,6 +212,7 @@ body {
   margin-bottom: 18px;
 }
 .member-details button {
+  cursor: pointer;
   border: 1px solid #475569;
   border-radius: 8px;
   background-color: transparent;
@@ -236,6 +238,12 @@ body {
   border: 1px solid #334155;
   border-radius: 8px;
   padding: 10px;
+}
+.vote-details button.active-like {
+  background-color: #101827;
+}
+.vote-details button.active-pass {
+  background-color: #101827;
 }
 .unlock-details {
   display: flex;

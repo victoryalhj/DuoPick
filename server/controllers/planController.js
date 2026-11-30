@@ -51,7 +51,7 @@ exports.getPlan = async (ctx) => {
     const group = await Groups.findOne({code});
     if (!group) {
       ctx.status = 404;
-      ctx.body = {error: error.message};
+      ctx.body = {message: 'Group not found'};
       return;
     }
     ctx.status = 200;
@@ -63,7 +63,7 @@ exports.getPlan = async (ctx) => {
   }
 }
 
-exports.removePlan = async (ctx)=> {
+exports.deletePlan = async (ctx)=> {
   try {
     const {code, planId} = ctx.params;
 
@@ -89,6 +89,59 @@ exports.removePlan = async (ctx)=> {
     ctx.body = {message: 'Plan removed', candidates: group.candidates};
   }
   catch(error) {
+    ctx.status = 500;
+    ctx.body = {error: error.message};
+  }
+}
+
+
+exports.votePlan = async (ctx) => {
+  try {
+    const {code, planId} = ctx.params;
+    const {member,vote} = ctx.request.body;
+
+    if(!member) {
+      ctx.status = 404;
+      ctx.body = {message:'Member not found'};
+      return;
+    }
+    
+    const group = await Groups.findOne({code});
+    if (!group) {
+      ctx.status = 404;
+      ctx.body = {message: 'Group not found'};
+      return;
+    }
+
+    //Find id === planId in group.candidates
+   const plan = group.candidates.find((item) => item.id === planId);
+   if (!plan) {
+    ctx.status = 404;
+    ctx.body = {message: 'Plan not find'};
+    return;
+  }
+    //Save votes
+    if (plan.votes instanceof Map) {
+      if (vote) {
+        plan.votes.set(member, vote);
+      } else {
+        plan.votes.delete(member);
+      }
+    } else {
+      if (!plan.votes) plan.votes = {};
+      if (vote) {
+        plan.votes[member] = vote;
+      } else {
+        delete plan.votes[member];
+      }
+      group.markModified('candidates')
+    }
+
+    await group.save()
+    ctx.status = 200;
+    ctx.body = {message: 'Vote saved', plan, candidates: group.candidates}
+
+  } catch (error){
     ctx.status = 500;
     ctx.body = {error: error.message};
   }

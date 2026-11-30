@@ -22,7 +22,7 @@ export default function ArchiveTab ({ archivePlans = [], code, handleRemoveArchi
             
               <div className='archived-card-category-area'>
                 <div className='category'>{plan.category}</div>
-                <div className='tags'>{plan.tags.map((tag) => <div className='tag'>{tag}</div>)}</div>
+                <div className='tags'>{plan.tags.map((tag) => <div key={tag} className='tag'>{tag}</div>)}</div>
                 <div>{plan.date? format(new Date(plan.date), 'EEE, d MMM yyyy') : ''}</div>
               </div> 
 
@@ -35,7 +35,7 @@ export default function ArchiveTab ({ archivePlans = [], code, handleRemoveArchi
                 type='button'
                 className='archived-card-remove-btn'
                 onClick={() => handleRemoveArchivedPlan(plan.id)}
-              >Delete</button>
+              >Remove</button>
             </div>
       ))}
        </div>

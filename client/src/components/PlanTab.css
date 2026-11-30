@@ -233,6 +233,7 @@ body {
   gap: 10px;
 }
 .vote-details button {
+  cursor: pointer;
   background-color: transparent;
   color: white;
   border: 1px solid #334155;

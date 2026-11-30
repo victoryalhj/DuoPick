@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { postPlanData } from '../../services/api';
+import { postPlanData, postVote } from '../../services/api';
 import './PlanTab.css';
 import { format } from 'date-fns';
 
@@ -71,7 +71,7 @@ export default function PlanTab({
         date: newDate,
         votes: {},
       });
-      console.log('savedPlan',savedPlan)
+      // console.log('savedPlan',savedPlan)
 
       setPlans(oldPlans => [...oldPlans, savedPlan])
  
@@ -89,9 +89,14 @@ export default function PlanTab({
   //votes: {Jack: 'like', Peter: 'like'} 
   //oldPlans with map, checking planId is same with plan.id for change plan's idea
   //Copy of the old plan.votes and add new vote[currentUser: voteType]
-  //voteType은 어디서 나온거죠? 이게 'like'이거인가요?
-  function handleVote (planId, voteType) {
-    setPlans((oldPlans) => oldPlans.map((plan) => plan.id === planId ? { ...plan, votes: {...(plan.votes || {}),[currentUser]: voteType,},} : plan))
+  async function handleVote (planId, voteType) {
+    setPlans((oldPlans) => oldPlans.map((plan) => plan.id === planId ? { ...plan, votes: {...(plan.votes || {}),[currentUser]: voteType,},} : plan));
+    try {
+      await postVote(code, planId, currentUser, voteType);
+    }
+    catch (error) {
+      console.log({message: 'Failed to save vote', error})
+    }
   }
   
   //{id: 101, title:'Oxford', budget:100} plan.id(101)
@@ -273,7 +278,7 @@ export default function PlanTab({
         {plans?.length > 0 && (
           <div id='vote-card-section' className='add-idea-input-result'>
             {plans.map((plan) => {
-              console.log('plan.votes', plan.id, plan.votes)
+              // console.log('plan.votes', plan.id, plan.votes)
               //plan.votes?.[member] ='like'
               const isMatched = groupMembers.length > 0 && groupMembers.every((member) => plan.votes?.[member] === 'like')
               // const isAllPassed = groupMembers.length > 0 && groupMembers.every((member) => plan.votes?.[member] === 'pass')

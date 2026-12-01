@@ -49,6 +49,7 @@ main {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: 18px;
 }
 .user {
   display: flex;
@@ -63,15 +64,16 @@ main {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  /* background-color: #10b981; */
   background-color: transparent;
   border: 1px solid #94a3b8;
 }
+.user p {
+  margin-bottom: 0;
+}
 .user.active span {
-  /* border: 3px solid #facc15;
-  border-color: #facc15; */
   background-color: #10b981;
 }
+
 
 /* budget-area */
 .budget-area {
@@ -182,8 +184,45 @@ main {
 }
 
 
+/* mobile responsiveness */
+@media screen and (max-width: 393px){
+  /* logo */
+  .logo-area h1 {
+    font-size: 2.5rem;
+    margin-top: 0;
+  }
+  .logo-area p {
+    font-size: 1.2rem;
+  }
 
+  .group-area {
+    font-size: 1.3rem;
+  }
+  .group-area button {
+    font-size: 1.1rem;
+  }
 
+  /* profile-area */
+  .profile-area {
+    gap: 20px;
+  }
+  .user span {
+    width: 80px;
+    height: 80px;
+  }
+   .user p {
+    font-size: 1.2rem;
+   }
+  
+   /* tabs-area */
+  .tabs-area {
+    margin-top: 18px;
+  }
+  
+  .tabs-area .tab-btn {
+    font-size: 1.3rem;
+  }
 
+}
 
 

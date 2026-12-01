@@ -16,13 +16,14 @@
 }
 .archived-card-review {
   align-items: center;
-  margin-bottom: 10px;  
+  margin-bottom: 18px;  
 }
 
 .archived-card-category-area {
   display: flex;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 18px;
+  font-size: 0.7rem;
 }
 .category {
   background-color: #334155;
@@ -30,9 +31,11 @@
   align-items: center;
   border-radius: 8px;
   margin-right: 10px;
+  text-align: center;
 }
 .tags {
   display: flex;
+
 }
 .tag {
   display: flex;
@@ -41,11 +44,12 @@
   align-items: center;
   border-radius: 8px;
   margin-right: 10px;
+  text-align: center;
 }
 .archived-card-budget-area {
   display: flex;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 18px;
 }
 .archived-card-remove-btn {
   cursor: pointer;
@@ -54,4 +58,21 @@
   border-radius: 8px;
   padding: 10px;
   color: white;
+}
+
+/* mobile responsiveness Iphone pro 14*/
+@media screen and (max-width: 393px){
+  .archived-list h4,
+  .star,
+  .archived-card-review,
+  .category,
+  .tags,
+  .date,
+  .archived-card-budget-area,
+  .archived-card-remove-btn {
+    font-size: 1.3rem;
+  }
+  .archived-list h4 {
+    margin-bottom: 0;
+  }
 }

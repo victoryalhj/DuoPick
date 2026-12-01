@@ -216,6 +216,7 @@ export default function PlanTab({
               <p>When are you going? (optional)</p>
               <button 
                 type='button'
+                className='date-btn'
                 onClick={() => setOpenToggle(prev => !prev)}
                 >Pick a date
               </button>

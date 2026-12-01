@@ -3,6 +3,7 @@ import { useState } from 'react';
 import PlanTab from './components/PlanTab';
 import WalletTab from './components/WalletTab';
 import ArchiveTab from './components/ArchiveTab';
+import { postArchiveData } from '../services/api';
 import './App.css';
 
 function App() {
@@ -44,7 +45,7 @@ function App() {
   }
 
   //Find the plan card that matches planId
-  function handleArchivePlan (planId, archiveData) {
+  async function handleArchivePlan (planId, archiveData) {
     const targetPlan = plans.find((plan) => plan.id === planId);
 
     if (!targetPlan) return;
@@ -53,11 +54,18 @@ function App() {
       ...targetPlan,
       ...archiveData,
     }
-    //Keep existing archived plans and append the selected plan
-    //Renew setPlans with which is not same planId
-    setArchivePlans((prev) => [...prev, completedPlan]);
-    setPlans((prev) => prev.filter((plan) => plan.id !== planId));
-    setActiveTab('Archive');
+
+    try {
+      await postArchiveData (groupCode,completedPlan)
+      //Keep existing archived plans and append the selected plan
+      //Renew setPlans with which is not same planId
+      setArchivePlans((prev) => [...prev, completedPlan]);
+      setPlans((prev) => prev.filter((plan) => plan.id !== planId));
+      setActiveTab('Archive');
+    } catch (error) {
+      console.log({message: 'Failed to post archive data'}, error)
+
+    }
   }
 
   function handleRemoveArchivedPlan (planId) {
@@ -106,13 +114,13 @@ function App() {
           })}
         </div>
 
-        <div
+        {/* <div
           className='budget-area'
           onClick={() => setActiveTab('Wallet')}
         >
           <h3>Set budget</h3>
           <p>Open Wallet</p>
-        </div>
+        </div> */}
 
         <div className='tabs-area'>
           <button 
@@ -132,22 +140,6 @@ function App() {
           >Wallet</button>
         </div>
       </header>
-
-{/* 
-      <div className='vote-description-area'>
-        <div>
-          <p>1 . Add</p>
-          <p>an idea</p>
-        </div>
-        <div>
-          <p>2 . Vote</p>
-          <p>👍 or 👎 + comment</p>
-        </div>
-        <div>
-          <p>3 . Go</p>
-          <p>then archive it</p>
-        </div>
-      </div> */}
 
       
       {unVotedPlans.length > 0 && (

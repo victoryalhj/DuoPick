@@ -31,7 +31,7 @@ function GroupSetup({ onGroupReady }) {
         event.preventDefault()
 
         //create trimmedCode
-        const trimmedCode = inviteCode.trim()
+        const trimmedCode = inviteCode.trim().toUpperCase();
         if (inviteCode.trim().length !== 6) {
             alert('Invitation code must be exactly 6 characters')
             return

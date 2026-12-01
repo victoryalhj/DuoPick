@@ -41,7 +41,7 @@ export default function PlanTab({
   const [category, setCategory] = useState('Restaurant');
   const [newLink, setNewLink] = useState('');
   const [newMemo, setNewMemo] = useState('');
-  const [newBudget, setNewBudget] = useState(0);
+  const [newBudget, setNewBudget] = useState('');
   const [newDate, setNewDate] = useState(format(new Date(), "yyyy-MM-dd'T'HH:mm"));
  
   const [openToggle, setOpenToggle] = useState(false);
@@ -374,7 +374,7 @@ export default function PlanTab({
                       return (
                         <button type='button' key={member} className={isSelected? 'active' : ''}>
                           {isSelected ? `${member} (you)` : member}
-                          {hasVoted ? 'voted✅' : '⏳'}
+                          {hasVoted ? ' ✅voted' : ' ⏳'}
                         </button>
                       )
                     })}

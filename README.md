@@ -7,12 +7,14 @@ Ever struggle to come up with weekend or trip ideas with your partner or friends
 ## Project Preview
 
 ![Main Page](./client//src/assets/duopick_preview.png)
----
+
 
 ## Tech Stack
 - **Frontend:** React
 - **Backend:** Node.js, Koa
 - **Database:** MongoDB, Mongoose
+
+---
 
 ## Key Features
 Ever struggle to come up with weekend or trip ideas with your partner or friends, and also want to track how much of your monthly budget is going where? **DuoPick** helps couples and friend groups plan together, remember past experiences, and manage shared spending in one place.
@@ -22,6 +24,8 @@ The app is organized into three tabs:
 - **Plan:** Save ideas as they pop up for weekends or trips and vote together. Once everyone confirms and you wrap up an activity, mark it complete to move it to Archive with a rating and review.
 - **Archive:** Browse a chronological timeline of past activities and summaries so you can easily look back and get inspiration for future plans.
 - **Wallet:** Set a monthly budget, keep a shopping list, pull in expenses from completed plans, and log purchases to track who spent what.
+
+---
 
 ## Team
 

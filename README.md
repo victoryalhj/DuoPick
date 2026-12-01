@@ -6,12 +6,7 @@ Ever struggle to come up with weekend or trip ideas with your partner or friends
 
 ## Project Preview
 
-<!-- <p align="center">
-  <img src="./client/src/assets/feature_image.jpg" width="48%" alt="Main Page" />
-  <img src="./client/src/assets/feature_image2.jpg" width="48%" alt="Plan Page" />
-  <img src="./client/src/assets/feature_image3.jpg" width="48%" alt="Plan Page" />
-</p> -->
-
+![Main Page](./client//src/assets/duopick_preview.png)
 ---
 
 ## Tech Stack

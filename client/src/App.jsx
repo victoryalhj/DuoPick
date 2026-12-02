@@ -1,121 +1,183 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import GroupSetup from './components/GroupSetup'
+import { useState } from 'react';
+import PlanTab from './components/PlanTab';
+import WalletTab from './components/WalletTab';
+import ArchiveTab from './components/ArchiveTab';
+import { postArchiveData } from '../services/api';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [groupCode, setGroupCode] = useState('');
+  const [groupName, setGroupName] = useState('')
+  const [activeTab, setActiveTab] = useState('Plan')
+  const [groupMembers, setGroupMembers] = useState([])
+  const [currentUser, setCurrentUser] = useState('')
+
+  const [plans, setPlans] = useState([]);
+  const [archivePlans, setArchivePlans] = useState([]);
+  
+  const unVotedPlans = plans.filter((plan) => groupMembers.some((member) => !(plan.votes?.[member])));
+
+  function handleGroupReady(groupData) {
+    if (!groupData) return;
+
+    const code = groupData.code || groupData.groupCode || '';
+    const name = groupData.name || groupData.groupName || '';
+    const rawMember = groupData.groupMembers ?? groupData.members ?? [];
+
+    setGroupCode(code);
+    setGroupName(name);
+    setPlans(groupData.plans || []);
+    setArchivePlans(groupData.archivePlans || []);
+    setActiveTab('Plan')
+
+    if (name) {
+      setGroupName(name);
+    }
+    if (Array.isArray(rawMember) && rawMember.length > 0) {
+      setGroupMembers(rawMember);
+      setCurrentUser(rawMember[0])
+    }
+  }
+
+  if (!groupCode) {
+    return <GroupSetup onGroupReady={handleGroupReady} />
+  }
+
+  //Find the plan card that matches planId
+  async function handleArchivePlan (planId, archiveData) {
+    const targetPlan = plans.find((plan) => plan.id === planId);
+
+    if (!targetPlan) return;
+
+    const completedPlan = {
+      ...targetPlan,
+      ...archiveData,
+    }
+
+    try {
+      await postArchiveData (groupCode,completedPlan)
+      //Keep existing archived plans and append the selected plan
+      //Renew setPlans with which is not same planId
+      setArchivePlans((prev) => [...prev, completedPlan]);
+      setPlans((prev) => prev.filter((plan) => plan.id !== planId));
+      setActiveTab('Archive');
+    } catch (error) {
+      console.log({message: 'Failed to post archive data'}, error)
+
+    }
+  }
+
+  function handleRemoveArchivedPlan (planId) {
+    setArchivePlans((prevArchivedPlan) => prevArchivedPlan.filter((plan) => plan.id !== planId))
+  }
+
+
+  
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main>
+      <header>
+        <div className='logo-area'>
+          <h1>DuoPick</h1>
+          <p>Decide together. Remember it. Spend Wisely.</p>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+
+        <div className='group-area'>
+          <h3>{groupName}</h3>
+          <button 
+            type='button'
+            onClick={() =>  {
+              setGroupCode('');
+              setPlans([]);
+              setArchivePlans([])
+            }}
+
+          >⇄ Switch group</button>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+
+        <div className='profile-area'>
+          {groupMembers.map((member) => {
+            const isCurrent = member === currentUser;
+            return (
+              <div
+                key={member}
+                onClick={() => setCurrentUser(member)}
+                className={`user ${isCurrent? 'active' : ''}`}
+              >
+                <span>{member[0]?.toUpperCase()}</span>
+                <p>{isCurrent ? `${member}(you)` : member}</p>
+              </div>
+              
+
+            )
+          })}
+        </div>
+
+        {/* <div
+          className='budget-area'
+          onClick={() => setActiveTab('Wallet')}
         >
-          Count is {count}
-        </button>
-      </section>
+          <h3>Set budget</h3>
+          <p>Open Wallet</p>
+        </div> */}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className='tabs-area'>
+          <button 
+            type='button' 
+            onClick={() => { setActiveTab('Plan')}}
+            className={`tab-btn ${activeTab === 'Plan' ? 'active' : ''}`}
+           >Plan</button>
+          <button 
+            type='button' 
+            onClick={() => { setActiveTab('Archive') }}
+            className={`tab-btn ${activeTab === 'Archive' ? 'active' : ''}`}
+          >Archive</button>
+          <button 
+            type='button' 
+            onClick={() => { setActiveTab('Wallet') }}
+            className={`tab-btn ${activeTab === 'Wallet' ? 'active' : ''}`}
+          >Wallet</button>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      
+      {unVotedPlans.length > 0 && (
+      <div className='vote-notice-area'>
+        <h3>
+          {unVotedPlans.length} {unVotedPlans.length === 1 ? 'idea' : 'ideas'} need your vote!
+        </h3>
+        <button 
+          type='button' 
+          onClick={() => {
+            setActiveTab('Plan')
+            document.getElementById('vote-card-section')?.scrollIntoView({behavior:'smooth', block:'start'})
+          }}
+        >Vote now</button>
+      </div>)}
+
+      {/* <div className='decide-for-us-area'>
+        <button>Decide for us</button>
+      </div> */}
+
+  { activeTab === 'Plan' && <PlanTab 
+    code={groupCode} 
+    groupMembers={groupMembers} 
+    currentUser={currentUser} 
+    plans={plans} 
+    setPlans={setPlans} 
+    handleArchivePlan={handleArchivePlan}/>}
+
+  { activeTab === 'Wallet' && <WalletTab code={groupCode} /> }
+
+  { activeTab === 'Archive' && <ArchiveTab 
+    archivePlans={archivePlans}
+    code={groupCode}
+    handleRemoveArchivedPlan={handleRemoveArchivedPlan}
+  />}
+
+
+    </main >
   )
 }
 

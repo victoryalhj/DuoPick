@@ -1,4 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import {
+    getWalletData,
+    postExpense,
+    deleteExpenseData,
+    postShoppingItem,
+    updateShoppingItem,
+    deleteShoppingItem as deleteShoppingItemData
+} from '../../services/api';
 import './WalletTab.css';
 
 export default function WalletTab({ code }) {
@@ -12,6 +20,22 @@ export default function WalletTab({ code }) {
     const [expenses, setExpenses] = useState([]);
     const [shoppingItem, setShoppingItem] = useState('');
     const [shoppingItems, setShoppingItems] = useState([]);
+    useEffect(() => {
+        async function loadWallet() {
+            try {
+                const data = await getWalletData(code);
+                setExpenses(data.spends || []);
+                setMonthlyBudget(data.budget ? String(data.budget) : '');
+                setShoppingItems(data.shoppingItems || []);
+            } catch (error) {
+                console.error('Failed to load wallet:', error);
+            }
+        }
+
+        if (code) {
+            loadWallet();
+        }
+    }, [code]);
 
     const totalSpent = expenses.reduce((total, expense) => {
         return total + expense.amount;
@@ -21,7 +45,7 @@ export default function WalletTab({ code }) {
 
     const remainingItems = shoppingItems.filter((item) => !item.purchased).length;
 
-    function addExpense() {
+    async function addExpense() {
         if (!expenseName || !expenseAmount || !expenseCategory || !paidBy || !expenseDate) {
             alert('Please complete all expense fields.');
             return;
@@ -31,6 +55,7 @@ export default function WalletTab({ code }) {
             alert('Expense amount must be greater than zero.');
             return;
         }
+
         const newExpense = {
             id: crypto.randomUUID(),
             name: expenseName,
@@ -40,10 +65,18 @@ export default function WalletTab({ code }) {
             date: expenseDate
         };
 
-        setExpenses((previousExpenses) => [
-            ...previousExpenses,
-            newExpense
-        ]);
+        try {
+            await postExpense(code, newExpense);
+
+            setExpenses((previousExpenses) => [
+                ...previousExpenses,
+                newExpense
+            ]);
+        } catch (error) {
+            console.error('Failed to add expense:', error);
+            alert('Failed to save expense. Please try again.');
+            return;
+        }
 
         setExpenseName('');
         setExpenseAmount('');
@@ -52,45 +85,75 @@ export default function WalletTab({ code }) {
         setExpenseDate('');
     }
 
-    function deleteExpense(id) {
-        setExpenses((previousExpenses) =>
-            previousExpenses.filter((expense) => expense.id !== id)
-        );
+    async function deleteExpense(id) {
+        try {
+            await deleteExpenseData(code, id);
+
+            setExpenses((previousExpenses) =>
+                previousExpenses.filter((expense) => expense.id !== id)
+            );
+        } catch (error) {
+            console.error('Failed to delete expense:', error);
+            alert('Failed to delete expense. Please try again.');
+        }
     }
 
-    function addShoppingItem() {
+    async function addShoppingItem() {
 
         if (!shoppingItem.trim()) {
             alert('Please enter a shopping item.');
             return;
         }
 
-        setShoppingItems((previousItems) => [
-            ...previousItems,
-            {
-                id: crypto.randomUUID(),
-                name: shoppingItem,
-                purchased: false
-            }
-        ]);
-        setShoppingItem('');
+        try {
+            const newItem = await postShoppingItem(code, shoppingItem.trim());
+
+            setShoppingItems((previousItems) => [
+                ...previousItems,
+                newItem
+            ]);
+
+            setShoppingItem('');
+
+        } catch (error) {
+            console.error('Failed to add shopping item:', error);
+            alert('Failed to save shopping item. Please try again.');
+        }
     }
 
 
-    function toggleShoppingItem(id) {
-        setShoppingItems((previousItems) =>
-            previousItems.map((item) =>
-                item.id === id
-                    ? { ...item, purchased: !item.purchased }
-                    : item
-            )
-        );
+    async function toggleShoppingItem(id) {
+        const item = shoppingItems.find((item) => item.id === id);
+
+        if (!item) return;
+
+        try {
+            await updateShoppingItem(code, id, !item.purchased);
+
+            setShoppingItems((previousItems) =>
+                previousItems.map((item) =>
+                    item.id === id
+                        ? { ...item, purchased: !item.purchased }
+                        : item
+                )
+            );
+        } catch (error) {
+            console.error('Failed to update shopping item:', error);
+            alert('Failed to update shopping item.');
+        }
     }
 
-    function deleteShoppingItem(id) {
-        setShoppingItems((previousItems) =>
-            previousItems.filter((item) => item.id !== id)
-        );
+    async function deleteShoppingItem(id) {
+        try {
+            await deleteShoppingItemData(code, id);
+
+            setShoppingItems((previousItems) =>
+                previousItems.filter((item) => item.id !== id)
+            );
+        } catch (error) {
+            console.error('Failed to delete shopping item:', error);
+            alert('Failed to delete shopping item.');
+        }
     }
 
     const remainingBudget = monthlyBudget === ''

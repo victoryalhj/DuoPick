@@ -1,6 +1,6 @@
 # DuoPick
 
-DuoPick is Plan outings, vote together, and track shared budgets.
+Plan outings, vote together, and track shared budgets.
 
 Ever struggle to come up with weekend or trip ideas with your partner or friends, and also want to track how much of your monthly budget is going where? This shared app helps couples and friend groups plan together, remember past experiences, and manage shared spending in one place.
 

@@ -68,7 +68,7 @@ function App() {
     return <GroupSetup onGroupReady={handleGroupReady} />
   }
 
-  //Find the plan card that matches planId
+
   async function handleArchivePlan(planId, archiveData) {
     const targetPlan = plans.find((plan) => plan.id === planId);
 
@@ -81,8 +81,6 @@ function App() {
 
     try {
       await postArchiveData(groupCode, completedPlan)
-      //Keep existing archived plans and append the selected plan
-      //Renew setPlans with which is not same planId
       setArchivePlans((prev) => [...prev, completedPlan]);
       setPlans((prev) => prev.filter((plan) => plan.id !== planId));
       setActiveTab('Archive');
@@ -139,13 +137,6 @@ function App() {
           })}
         </div>
 
-        {/* <div
-          className='budget-area'
-          onClick={() => setActiveTab('Wallet')}
-        >
-          <h3>Set budget</h3>
-          <p>Open Wallet</p>
-        </div> */}
 
         <div className='tabs-area'>
           <button
@@ -181,9 +172,6 @@ function App() {
           >Vote now</button>
         </div>)}
 
-      {/* <div className='decide-for-us-area'>
-        <button>Decide for us</button>
-      </div> */}
 
       {activeTab === 'Plan' && <PlanTab
         code={groupCode}

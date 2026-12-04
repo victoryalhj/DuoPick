@@ -1,7 +1,6 @@
 //Backend server base URL for sending API request from the frontend
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/groups';
 
-// GroupSetup
 export async function createGroup(groupData) {
   const response = await fetch(API_URL, {
     method: 'POST',
@@ -18,7 +17,6 @@ export async function createGroup(groupData) {
   return response.json()
 }
 
-// Get group information
 export async function getGroupData(code) {
   const response = await fetch(`${API_URL}/${code}`);
 
@@ -29,8 +27,6 @@ export async function getGroupData(code) {
   return response.json();
 }
 
-//Plan
-//Request data from the server via fetch(), parse JSON to JS
 export async function getPlanList(code) {
   const response = await fetch(`${API_URL}/${code}/plan`);
   if (!response.ok) {
@@ -64,8 +60,6 @@ export async function deletePlanData(code, planId) {
 }
 
 
-
-// Archive
 export async function getArchiveData(code) {
   const response = await fetch(`${API_URL}/${code}/archive`);
   if (!response.ok) {
@@ -100,7 +94,7 @@ export async function deleteArchiveData(code, planId) {
   return response.json();
 }
 
-// vote
+
 export async function postVote(code, planId, member, vote) {
   const response = await fetch(`${API_URL}/${code}/plan/${planId}/vote`, {
     method: 'POST',
@@ -115,9 +109,7 @@ export async function postVote(code, planId, member, vote) {
   return response.json();
 }
 
-// Wallet
 
-// Get wallet data
 export async function getWalletData(code) {
   const response = await fetch(`${API_URL}/${code}/wallet`);
 
@@ -128,7 +120,7 @@ export async function getWalletData(code) {
   return response.json();
 }
 
-// Update monthly budget
+
 export async function updateWalletBudget(code, budget) {
   const response = await fetch(`${API_URL}/${code}/wallet/budget`, {
     method: 'PUT',
@@ -144,7 +136,7 @@ export async function updateWalletBudget(code, budget) {
 
   return response.json();
 }
-// Add expense
+
 export async function postExpense(code, expenseData) {
   const response = await fetch(`${API_URL}/${code}/wallet/expenses`, {
     method: 'POST',
@@ -161,7 +153,7 @@ export async function postExpense(code, expenseData) {
   return response.json();
 }
 
-// Delete expense
+
 export async function deleteExpenseData(code, expenseId) {
   const response = await fetch(`${API_URL}/${code}/wallet/${expenseId}`, {
     method: 'DELETE',
@@ -174,7 +166,7 @@ export async function deleteExpenseData(code, expenseId) {
   return response.json();
 }
 
-// Add shopping item
+
 export async function postShoppingItem(code, name) {
   const response = await fetch(`${API_URL}/${code}/wallet/shopping`, {
     method: 'POST',
@@ -191,7 +183,7 @@ export async function postShoppingItem(code, name) {
   return response.json();
 }
 
-// Update shopping item
+
 export async function updateShoppingItem(code, itemId, purchased) {
   const response = await fetch(`${API_URL}/${code}/wallet/shopping/${itemId}`, {
     method: 'PATCH',
@@ -208,7 +200,7 @@ export async function updateShoppingItem(code, itemId, purchased) {
   return response.json();
 }
 
-// Delete shopping item
+
 export async function deleteShoppingItem(code, itemId) {
   const response = await fetch(`${API_URL}/${code}/wallet/shopping/${itemId}`, {
     method: 'DELETE',

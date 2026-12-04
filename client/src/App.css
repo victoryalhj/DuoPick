@@ -9,6 +9,7 @@ main {
   display: flex;
   flex-direction: column;
   justify-content: start;
+  text-align: center;
 }
 .logo-area h1 {
   margin-bottom: 0;
@@ -49,7 +50,7 @@ main {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 18px;
+  margin: 18px 0;
 }
 .user {
   display: flex;
@@ -192,7 +193,7 @@ main {
     margin-top: 0;
   }
   .logo-area p {
-    font-size: 1.2rem;
+    font-size: 1rem;
   }
 
   .group-area {

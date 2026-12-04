@@ -71,7 +71,7 @@ export default function PlanTab({
         date: newDate,
         votes: {},
       });
-      // console.log('savedPlan',savedPlan)
+
 
       setPlans(oldPlans => [...oldPlans, savedPlan])
  
@@ -86,9 +86,7 @@ export default function PlanTab({
       console.log({message: 'Failed to add idea'}, error);
     }
   }
-  //votes: {Jack: 'like', Peter: 'like'} 
-  //oldPlans with map, checking planId is same with plan.id for change plan's idea
-  //Copy of the old plan.votes and add new vote[currentUser: voteType]
+
   async function handleVote (planId, voteType) {
     setPlans((oldPlans) => oldPlans.map((plan) => plan.id === planId ? { ...plan, votes: {...(plan.votes || {}),[currentUser]: voteType,},} : plan));
     try {
@@ -99,7 +97,7 @@ export default function PlanTab({
     }
   }
   
-  //{id: 101, title:'Oxford', budget:100} plan.id(101)
+
   function handleSaveBudget (planId) {
     const numericBudget = draftBudget === '' ? 0 : Number(draftBudget);
 
@@ -107,7 +105,7 @@ export default function PlanTab({
     setEditBudgetId(null);
   }
  
-  //Show 3 suggested ideas on screen
+
   function handleSuggestedIdeas () {
     const ideasForCategory = suggestedIdeasList[category] || suggestedIdeasList['Something else'];
     setSuggestedIdeas(ideasForCategory);
@@ -149,11 +147,6 @@ export default function PlanTab({
     setActualSpent('');
   }
 
-  //Save form inputs for the plan and move it to the Archive tab
-  //Split comma-separated tags, trim whitespace, and remove empty strings into new array
-  //Fall back to plan budget if actualSpend is empty, otherwise use actualSpent
-  //Pass the archived details up to App.jsx to update plans and archive state
-  //' pub , food ' > [' pub ',' food '] > ['pub','food']
   function handleSaveArchive (plan) {
     const tag = tags.split(',').map((item) => item.trim()).filter((item) => item !== '')
     const spent = actualSpent === '' ? Number(plan.budget) : Number(actualSpent);
@@ -184,7 +177,6 @@ export default function PlanTab({
               >
                 <option value="Restaurant">Restaurant</option>
                 <option value="Weekend trip">Weekend trip</option>
-                {/* <option value="Cafe">Cafe</option> */}
                 <option value="Activity">Activity</option>
                 <option value="Something else">Something else</option>
 
@@ -247,7 +239,6 @@ export default function PlanTab({
               >
                 <option value="Restaurant">Restaurant</option>
                 <option value="Weekend trip">Weekend trip</option>
-                {/* <option value="Cafe">Cafe</option> */}
                 <option value="Activity">Activity</option>
                 <option value="Something else">Something else</option>
 
@@ -279,10 +270,8 @@ export default function PlanTab({
         {plans?.length > 0 && (
           <div id='vote-card-section' className='add-idea-input-result'>
             {plans.map((plan) => {
-              // console.log('plan.votes', plan.id, plan.votes)
-              //plan.votes?.[member] ='like'
+
               const isMatched = groupMembers.length > 0 && groupMembers.every((member) => plan.votes?.[member] === 'like')
-              // const isAllPassed = groupMembers.length > 0 && groupMembers.every((member) => plan.votes?.[member] === 'pass')
               const myVote = plan.votes?.[currentUser]
 
               return (

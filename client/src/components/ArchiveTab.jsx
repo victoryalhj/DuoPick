@@ -2,8 +2,6 @@ import './ArchiveTab.css';
 import { format } from 'date-fns';
 
 export default function ArchiveTab ({ archivePlans = [], code, handleRemoveArchivedPlan }) {
-  //Only include plans on or before the current time(past, present)
-  //Filter plans into planList, return true for edge case(missing date, invalid date)
   const now = new Date();
   const planList = archivePlans.filter((plan) => {
     if (!plan.date) return true;

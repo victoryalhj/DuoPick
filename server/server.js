@@ -14,8 +14,20 @@ const archiveRoutes = require('./routes/archiveRoutes');
 
 const app = new Koa();
 const PORT = process.env.PORT || 3000;
+//Allow the frontend address
+const allowedOrigins = new Set([
+  'https://duo-pick.vercel.app',
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
+])
 
-app.use(cors());
+app.use(
+  cors({
+    origin: (ctx) => {
+      const origin = ctx.get('Origin');
+      return allowedOrigins.has(origin) ? origin : false;
+    },
+    credentials: true,
+  }));
 app.use(bodyParser());
 
 app.use(groupRoutes.routes()).use(groupRoutes.allowedMethods());

@@ -1,4 +1,3 @@
-//Backend server base URL for sending API request from the frontend
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/groups';
 
 export async function createGroup(groupData) {

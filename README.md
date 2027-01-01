@@ -33,7 +33,7 @@ cd ../server && npm install
 ```
 # Terminal 1 - Backend server
 cd server
-node index.js
+node server.js
 ```
 ```
 # Terminal 2 - Frontend client
